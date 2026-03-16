@@ -1,0 +1,16 @@
+{
+  "network": "Network error. Please check your connection and try again.",
+  "timeout": "The request timed out. Please try again.",
+  "unauthorized": "Your session has expired. Please sign in again.",
+  "forbidden": "You don't have permission to perform this action.",
+  "notFound": "The requested resource was not found.",
+  "serverError": "Server error. Please try again later.",
+  "rateLimit": "Too many requests. Please wait a moment and try again.",
+  "validation": "Please check your input and try again.",
+  "unknown": "An unexpected error occurred. Please try again.",
+  "offline": "You are offline. Please check your internet connection.",
+  "maintenance": "The service is under maintenance. Please try again later.",
+  "sessionExpired": "Your session has expired. Please log in again.",
+  "accountLocked": "Your account has been locked. Please contact support.",
+  "emailNotVerified": "Please verify your email address before continuing."
+}

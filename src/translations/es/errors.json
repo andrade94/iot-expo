@@ -1,0 +1,16 @@
+{
+  "network": "Error de red. Por favor verifica tu conexión e inténtalo de nuevo.",
+  "timeout": "La solicitud tardó demasiado. Por favor inténtalo de nuevo.",
+  "unauthorized": "Tu sesión ha expirado. Por favor inicia sesión de nuevo.",
+  "forbidden": "No tienes permiso para realizar esta acción.",
+  "notFound": "El recurso solicitado no fue encontrado.",
+  "serverError": "Error del servidor. Por favor inténtalo más tarde.",
+  "rateLimit": "Demasiadas solicitudes. Por favor espera un momento e inténtalo de nuevo.",
+  "validation": "Por favor verifica los datos ingresados e inténtalo de nuevo.",
+  "unknown": "Ocurrió un error inesperado. Por favor inténtalo de nuevo.",
+  "offline": "Estás sin conexión. Por favor verifica tu conexión a Internet.",
+  "maintenance": "El servicio está en mantenimiento. Por favor inténtalo más tarde.",
+  "sessionExpired": "Tu sesión ha expirado. Por favor inicia sesión de nuevo.",
+  "accountLocked": "Tu cuenta ha sido bloqueada. Por favor contacta a soporte.",
+  "emailNotVerified": "Por favor verifica tu correo electrónico antes de continuar."
+}

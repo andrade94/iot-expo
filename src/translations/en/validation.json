@@ -1,0 +1,20 @@
+{
+  "required": "This field is required",
+  "email": "Please enter a valid email address",
+  "minLength": "Must be at least {{count}} characters",
+  "maxLength": "Must be no more than {{count}} characters",
+  "passwordMatch": "Passwords do not match",
+  "passwordStrength": "Password must include uppercase, lowercase, and a number",
+  "phoneNumber": "Please enter a valid phone number",
+  "url": "Please enter a valid URL",
+  "numeric": "Must be a number",
+  "integer": "Must be a whole number",
+  "positive": "Must be a positive number",
+  "date": "Please enter a valid date",
+  "futureDate": "Date must be in the future",
+  "pastDate": "Date must be in the past",
+  "fileSize": "File size must be less than {{size}}",
+  "fileType": "Invalid file type",
+  "min": "Must be at least {{min}}",
+  "max": "Must be no more than {{max}}"
+}

@@ -1,0 +1,20 @@
+{
+  "required": "Este campo es obligatorio",
+  "email": "Por favor ingresa un correo electrónico válido",
+  "minLength": "Debe tener al menos {{count}} caracteres",
+  "maxLength": "No debe exceder {{count}} caracteres",
+  "passwordMatch": "Las contraseñas no coinciden",
+  "passwordStrength": "La contraseña debe incluir mayúsculas, minúsculas y un número",
+  "phoneNumber": "Por favor ingresa un número de teléfono válido",
+  "url": "Por favor ingresa una URL válida",
+  "numeric": "Debe ser un número",
+  "integer": "Debe ser un número entero",
+  "positive": "Debe ser un número positivo",
+  "date": "Por favor ingresa una fecha válida",
+  "futureDate": "La fecha debe ser futura",
+  "pastDate": "La fecha debe ser pasada",
+  "fileSize": "El archivo debe pesar menos de {{size}}",
+  "fileType": "Tipo de archivo no válido",
+  "min": "Debe ser al menos {{min}}",
+  "max": "No debe ser más de {{max}}"
+}
