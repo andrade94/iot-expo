@@ -1,4 +1,4 @@
-import { View, Text, FlatList, RefreshControl, Pressable } from 'react-native';
+import { View, Text, FlatList, RefreshControl, Pressable, ActivityIndicator } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter } from 'expo-router';
@@ -12,6 +12,7 @@ import useDesignTheme from '@/src/hooks/useDesignTheme';
 import { minimalGradients } from '@/src/constants/themes';
 import { ROUTES } from '@/src/constants/routes';
 import { getWorkOrders } from '@/src/services/astrea';
+import { showErrorToast } from '@/src/lib/toast';
 import type { WorkOrderListItem, WOStatus } from '@/src/types/astrea';
 import { getPrimaryRole, canCreateWorkOrders, PRIORITY_COLORS, WO_STATUS_COLORS } from '@/src/types/astrea';
 
@@ -48,7 +49,7 @@ export default function WorkOrdersScreen() {
       setHasMore(p < (res.meta?.last_page ?? 1));
       setPage(p);
     } catch {
-      // silent
+      showErrorToast('Failed to load work orders');
     } finally {
       setLoading(false);
       setRefreshing(false);
@@ -99,6 +100,11 @@ export default function WorkOrdersScreen() {
         )}
       </View>
 
+      {loading && workOrders.length === 0 ? (
+        <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
+          <ActivityIndicator size="large" color={colors.primary} />
+        </View>
+      ) : (
       <FlatList
         data={workOrders}
         keyExtractor={(item) => String(item.id)}
@@ -116,6 +122,7 @@ export default function WorkOrdersScreen() {
           </Animated.View>
         )}
       />
+      )}
 
       {showCreate && (
         <FAB icon="add" onPress={() => router.push('/create-work-order' as never)} position="bottom-right" size="md" variant="primary" />

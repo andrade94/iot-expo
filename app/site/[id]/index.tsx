@@ -11,6 +11,7 @@ import useDesignTheme from '@/src/hooks/useDesignTheme';
 import { minimalGradients } from '@/src/constants/themes';
 import { ROUTES } from '@/src/constants/routes';
 import { getSite } from '@/src/services/astrea';
+import { showErrorToast } from '@/src/lib/toast';
 import type { SiteDetail, ZoneSummary, AlertSummary } from '@/src/types/astrea';
 import { SEVERITY_COLORS } from '@/src/types/astrea';
 
@@ -28,7 +29,7 @@ export default function SiteDetailScreen() {
       const data = await getSite(Number(id));
       setSite(data);
     } catch {
-      // silent
+      showErrorToast('Failed to load site');
     } finally {
       setLoading(false);
     }
@@ -82,7 +83,7 @@ export default function SiteDetailScreen() {
           )}
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
             {site.zones.map((zone) => (
-              <ZoneCard key={zone.name} zone={zone} colors={colors} isDark={isDark} router={router} />
+              <ZoneCard key={zone.name} zone={zone} colors={colors} isDark={isDark} router={router} siteId={Number(id)} />
             ))}
           </View>
         </Animated.View>
@@ -170,12 +171,14 @@ function KPIBox({ label, value, sub, variant = 'default', colors }: {
   );
 }
 
-function ZoneCard({ zone, colors, isDark, router }: { zone: ZoneSummary; colors: Record<string, string>; isDark: boolean; router: ReturnType<typeof useRouter> }) {
+function ZoneCard({ zone, colors, isDark, router, siteId }: { zone: ZoneSummary; colors: Record<string, string>; isDark: boolean; router: ReturnType<typeof useRouter>; siteId: number }) {
   const pct = zone.device_count > 0 ? Math.round((zone.online_count / zone.device_count) * 100) : 0;
   const barColor = pct >= 80 ? colors.success : pct >= 50 ? '#d97706' : colors.error;
 
   return (
-    <View style={{
+    <Pressable
+      onPress={() => router.push(ROUTES.withParams.zone(siteId, zone.name) as never)}
+      style={{
       width: '48%',
       backgroundColor: colors.cardBackground,
       borderRadius: 14,
@@ -205,6 +208,6 @@ function ZoneCard({ zone, colors, isDark, router }: { zone: ZoneSummary; colors:
           +{zone.devices.length - 3} more
         </Text>
       )}
-    </View>
+    </Pressable>
   );
 }

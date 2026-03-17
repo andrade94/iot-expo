@@ -14,6 +14,7 @@ import type {
   AstreaUser,
   DashboardResponse,
   DeviceDetail,
+  NotificationItem,
   SiteDetail,
   Site,
   WorkOrderDetail,
@@ -178,10 +179,41 @@ export async function addWorkOrderNote(workOrderId: number, note: string): Promi
   return res.data;
 }
 
+export async function uploadWorkOrderPhoto(workOrderId: number, uri: string, caption?: string): Promise<WorkOrderPhoto> {
+  const SecureStore = await import('expo-secure-store');
+  const token = await SecureStore.getItemAsync('auth_token');
+
+  const formData = new FormData();
+  formData.append('photo', {
+    uri,
+    name: 'photo.jpg',
+    type: 'image/jpeg',
+  } as unknown as Blob);
+  if (caption) formData.append('caption', caption);
+
+  const { API_URL: baseUrl } = await import('../config');
+  const res = await fetch(`${baseUrl}/work-orders/${workOrderId}/photos`, {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${token}`,
+      Accept: 'application/json',
+    },
+    body: formData,
+  });
+
+  if (!res.ok) {
+    const errorData = await res.json().catch(() => ({}));
+    throw new Error(errorData.message || `Upload failed (${res.status})`);
+  }
+
+  const data = await res.json();
+  return data.data;
+}
+
 // ── Notifications ───────────────────────────────────────────────────────
 
-export async function getNotifications(page = 1): Promise<PaginatedResponse<unknown>> {
-  return api.get<PaginatedResponse<unknown>>(`/notifications?page=${page}`);
+export async function getNotifications(page = 1): Promise<PaginatedResponse<NotificationItem>> {
+  return api.get<PaginatedResponse<NotificationItem>>(`/notifications?page=${page}`);
 }
 
 export async function markAllNotificationsRead(): Promise<void> {

@@ -1,4 +1,4 @@
-import { View, Text, ScrollView, RefreshControl, Pressable } from 'react-native';
+import { View, Text, ScrollView, RefreshControl, Pressable, ActivityIndicator } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter } from 'expo-router';
@@ -13,6 +13,7 @@ import { useSimpleRefresh } from '@/src/hooks/useRefreshControl';
 import { minimalGradients } from '@/src/constants/themes';
 import { ROUTES } from '@/src/constants/routes';
 import { getDashboard } from '@/src/services/astrea';
+import { showErrorToast } from '@/src/lib/toast';
 import type { DashboardResponse, SiteSummaryItem, SiteKPIs } from '@/src/types/astrea';
 import { getPrimaryRole } from '@/src/types/astrea';
 
@@ -32,7 +33,7 @@ export default function HomeScreen() {
       const data = await getDashboard();
       setDashboard(data);
     } catch {
-      // Show empty state on failure
+      showErrorToast('Failed to load dashboard');
     } finally {
       setLoading(false);
     }
@@ -47,6 +48,14 @@ export default function HomeScreen() {
   const kpis = dashboard?.kpis;
   const sites = dashboard?.sites ?? [];
 
+  if (loading && !dashboard) {
+    return (
+      <SafeAreaView style={{ flex: 1, backgroundColor: colors.background, alignItems: 'center', justifyContent: 'center' }}>
+        <ActivityIndicator size="large" color={colors.primary} />
+      </SafeAreaView>
+    );
+  }
+
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: colors.background }} edges={['top']}>
       <LinearGradient
@@ -59,7 +68,7 @@ export default function HomeScreen() {
         userName={user?.name ?? 'User'}
         rightAction={{
           icon: 'notifications',
-          onPress: () => {},
+          onPress: () => router.push('/notifications' as never),
           badge: kpis?.active_alerts ?? 0,
         }}
       />
@@ -97,6 +106,33 @@ export default function HomeScreen() {
           <Animated.View entering={FadeInUp.delay(200)}>
             <SectionTitle label={sites[0].name} colors={colors} />
             <SiteCard site={sites[0]} colors={colors} isDark={isDark} onPress={() => router.push(ROUTES.withParams.site(sites[0].id) as never)} />
+          </Animated.View>
+        )}
+
+        {/* Site Manager / Org Admin: Quick actions */}
+        {(role === 'site_manager' || role === 'org_admin' || role === 'super_admin') && (
+          <Animated.View entering={FadeInUp.delay(300)}>
+            <SectionTitle label="Quick Actions" colors={colors} />
+            <View style={{ gap: 10 }}>
+              <ActionRow
+                icon="notifications"
+                iconBg={colors.primary + '15'}
+                iconColor={colors.primary}
+                title="View All Alerts"
+                subtitle={`${kpis?.active_alerts ?? 0} active alerts`}
+                colors={colors}
+                onPress={() => router.push(ROUTES.TABS.ALERTS)}
+              />
+              <ActionRow
+                icon="add-task"
+                iconBg="#05966915"
+                iconColor="#059669"
+                title="Create Work Order"
+                subtitle="Assign a new task"
+                colors={colors}
+                onPress={() => router.push('/create-work-order' as never)}
+              />
+            </View>
           </Animated.View>
         )}
 

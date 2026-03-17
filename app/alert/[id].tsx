@@ -1,4 +1,4 @@
-import { View, Text, ScrollView, Alert as RNAlert, ActivityIndicator } from 'react-native';
+import { View, Text, ScrollView, Alert as RNAlert, ActivityIndicator, Pressable } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useLocalSearchParams, useRouter } from 'expo-router';
@@ -12,6 +12,7 @@ import useDesignTheme from '@/src/hooks/useDesignTheme';
 import { minimalGradients } from '@/src/constants/themes';
 import { ROUTES } from '@/src/constants/routes';
 import { getAlert, acknowledgeAlert, resolveAlert } from '@/src/services/astrea';
+import { showErrorToast } from '@/src/lib/toast';
 import type { AlertDetail } from '@/src/types/astrea';
 import { SEVERITY_COLORS, STATUS_COLORS, canAcknowledgeAlerts } from '@/src/types/astrea';
 
@@ -34,7 +35,7 @@ export default function AlertDetailScreen() {
       const data = await getAlert(Number(id));
       setAlert(data);
     } catch {
-      // silent
+      showErrorToast('Failed to load alert');
     } finally {
       setLoading(false);
     }
@@ -55,7 +56,7 @@ export default function AlertDetailScreen() {
             await acknowledgeAlert(Number(id));
             fetchAlert();
           } catch {
-            // silent
+            showErrorToast('Failed to acknowledge alert');
           } finally {
             setActing(false);
           }
@@ -76,7 +77,7 @@ export default function AlertDetailScreen() {
             await resolveAlert(Number(id));
             fetchAlert();
           } catch {
-            // silent
+            showErrorToast('Failed to resolve alert');
           } finally {
             setActing(false);
           }
@@ -120,15 +121,25 @@ export default function AlertDetailScreen() {
 
         {/* Device Info */}
         <Animated.View entering={FadeInUp.delay(100)}>
-          <Section title="Device" colors={colors}>
-            <Text style={{ fontSize: 16, fontWeight: '600', color: colors.text }}>{alert.device?.name ?? 'Unknown'}</Text>
-            {alert.device?.model && (
-              <Text style={{ fontSize: 13, color: colors.textSecondary, marginTop: 2 }}>{alert.device.model}</Text>
-            )}
-            {alert.device?.zone && (
-              <Text style={{ fontSize: 13, color: colors.textMuted, marginTop: 2 }}>Zone: {alert.device.zone}</Text>
-            )}
-          </Section>
+          <Pressable
+            onPress={() => alert.device && router.push(ROUTES.withParams.device(alert.device.id) as never)}
+            disabled={!alert.device}
+          >
+            <Section title="Device" colors={colors}>
+              <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+                <View style={{ flex: 1 }}>
+                  <Text style={{ fontSize: 16, fontWeight: '600', color: colors.text }}>{alert.device?.name ?? 'Unknown'}</Text>
+                  {alert.device?.model && (
+                    <Text style={{ fontSize: 13, color: colors.textSecondary, marginTop: 2 }}>{alert.device.model}</Text>
+                  )}
+                  {alert.device?.zone && (
+                    <Text style={{ fontSize: 13, color: colors.textMuted, marginTop: 2 }}>Zone: {alert.device.zone}</Text>
+                  )}
+                </View>
+                {alert.device && <Icon name="chevron-right" size={18} color={colors.textMuted} />}
+              </View>
+            </Section>
+          </Pressable>
         </Animated.View>
 
         {/* Trigger Data */}

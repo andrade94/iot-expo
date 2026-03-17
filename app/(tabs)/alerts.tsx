@@ -1,4 +1,4 @@
-import { View, Text, FlatList, RefreshControl, Pressable } from 'react-native';
+import { View, Text, FlatList, RefreshControl, Pressable, ActivityIndicator } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter } from 'expo-router';
@@ -11,6 +11,7 @@ import useDesignTheme from '@/src/hooks/useDesignTheme';
 import { minimalGradients } from '@/src/constants/themes';
 import { ROUTES } from '@/src/constants/routes';
 import { getAlerts } from '@/src/services/astrea';
+import { showErrorToast } from '@/src/lib/toast';
 import type { AlertListItem, AlertSeverity } from '@/src/types/astrea';
 import { SEVERITY_COLORS } from '@/src/types/astrea';
 
@@ -41,7 +42,7 @@ export default function AlertsScreen() {
       setHasMore(p < (res.meta?.last_page ?? 1));
       setPage(p);
     } catch {
-      // silent
+      showErrorToast('Failed to load alerts');
     } finally {
       setLoading(false);
       setRefreshing(false);
@@ -92,6 +93,11 @@ export default function AlertsScreen() {
         </View>
       </View>
 
+      {loading && alerts.length === 0 ? (
+        <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
+          <ActivityIndicator size="large" color={colors.primary} />
+        </View>
+      ) : (
       <FlatList
         data={alerts}
         keyExtractor={(item) => String(item.id)}
@@ -109,6 +115,7 @@ export default function AlertsScreen() {
           </Animated.View>
         )}
       />
+      )}
     </SafeAreaView>
   );
 }

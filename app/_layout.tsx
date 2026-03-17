@@ -86,6 +86,8 @@ function RootLayoutNav() {
         <Stack.Screen name="work-order/[id]" options={{ headerShown: false, animation: 'slide_from_right' }} />
         <Stack.Screen name="site/[id]" options={{ headerShown: false, animation: 'slide_from_right' }} />
         <Stack.Screen name="device/[id]" options={{ headerShown: false, animation: 'slide_from_right' }} />
+        <Stack.Screen name="zone" options={{ headerShown: false, animation: 'slide_from_right' }} />
+        <Stack.Screen name="notifications" options={{ headerShown: false, animation: 'slide_from_right' }} />
         <Stack.Screen name="create-work-order" options={{ headerShown: false, animation: 'slide_from_bottom', presentation: 'modal' }} />
         <Stack.Screen name="+not-found" options={{ title: t('notFound') }} />
       </Stack>

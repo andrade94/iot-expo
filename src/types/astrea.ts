@@ -164,6 +164,23 @@ export interface WorkOrderNote {
   user: { id: number; name: string } | null;
 }
 
+// ── Notifications ──────────────────────────────────────────────────
+
+export interface NotificationItem {
+  id: string;
+  type: string;
+  data: {
+    type?: string;
+    alert_id?: number;
+    work_order_id?: number;
+    title?: string;
+    body?: string;
+    [key: string]: unknown;
+  };
+  read_at: string | null;
+  created_at: string;
+}
+
 // ── Dashboard ───────────────────────────────────────────────────────────
 
 export interface DashboardResponse {

@@ -25,6 +25,8 @@ export const STACK_ROUTES = {
   DEVICE_DETAIL: '/device/[id]',
   FLOOR_PLAN: '/site/[id]/floor-plan',
   CREATE_WORK_ORDER: '/create-work-order',
+  ZONE_DETAIL: '/zone',
+  NOTIFICATIONS: '/notifications',
 } as const;
 
 export const ROUTES = {
@@ -39,6 +41,7 @@ export const ROUTES = {
     site: (id: number) => `/site/${id}` as const,
     device: (id: number) => `/device/${id}` as const,
     floorPlan: (siteId: number) => `/site/${siteId}/floor-plan` as const,
+    zone: (siteId: number, zoneName: string) => `/zone?siteId=${siteId}&zoneName=${encodeURIComponent(zoneName)}` as string,
   },
 } as const;
 

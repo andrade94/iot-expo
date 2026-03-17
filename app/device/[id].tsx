@@ -11,6 +11,7 @@ import useDesignTheme from '@/src/hooks/useDesignTheme';
 import { minimalGradients } from '@/src/constants/themes';
 import { ROUTES } from '@/src/constants/routes';
 import { getDevice } from '@/src/services/astrea';
+import { showErrorToast } from '@/src/lib/toast';
 import type { DeviceDetail } from '@/src/types/astrea';
 
 export default function DeviceDetailScreen() {
@@ -27,7 +28,7 @@ export default function DeviceDetailScreen() {
       const data = await getDevice(Number(id));
       setDevice(data);
     } catch {
-      // silent
+      showErrorToast('Failed to load device');
     } finally {
       setLoading(false);
     }
