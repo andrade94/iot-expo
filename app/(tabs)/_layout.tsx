@@ -10,7 +10,6 @@ export default function TabLayout() {
   const isGlass = config.style === 'glass';
   const isDark = config.isDark;
   const { t } = useTranslation('tabs');
-  const { t: tc } = useTranslation('common');
 
   return (
     <Tabs
@@ -49,11 +48,19 @@ export default function TabLayout() {
         }}
       />
       <Tabs.Screen
-        name="explore"
+        name="alerts"
         options={{
-          title: t('explore'),
+          title: 'Alerts',
           headerShown: false,
-          tabBarIcon: ({ color, size }) => <Icon name="explore" size={size} color={color} />,
+          tabBarIcon: ({ color, size }) => <Icon name="notifications" size={size} color={color} />,
+        }}
+      />
+      <Tabs.Screen
+        name="work-orders"
+        options={{
+          title: 'Work Orders',
+          headerShown: false,
+          tabBarIcon: ({ color, size }) => <Icon name="assignment" size={size} color={color} />,
         }}
       />
       <Tabs.Screen
@@ -62,22 +69,6 @@ export default function TabLayout() {
           title: t('profile'),
           headerShown: false,
           tabBarIcon: ({ color, size }) => <Icon name="account-circle" size={size} color={color} />,
-        }}
-      />
-      <Tabs.Screen
-        name="settings"
-        options={{
-          title: tc('settings'),
-          headerShown: false,
-          tabBarIcon: ({ color, size }) => <Icon name="settings" size={size} color={color} />,
-        }}
-      />
-      <Tabs.Screen
-        name="showcase"
-        options={{
-          title: 'Styles',
-          headerShown: false,
-          tabBarIcon: ({ color, size }) => <Icon name="palette" size={size} color={color} />,
         }}
       />
     </Tabs>

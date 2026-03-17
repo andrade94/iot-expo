@@ -129,4 +129,5 @@ export const StorageKeys = {
   THEME_MODE: 'theme_mode',
   LAST_SYNC: 'last_sync',
   APP_LANGUAGE: 'app_language',
+  OFFLINE_QUEUE: 'offline_queue',
 } as const;

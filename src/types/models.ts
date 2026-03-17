@@ -3,7 +3,7 @@
  * Define interfaces for API responses and data models
  */
 
-// User Model
+// User Model — extended with Astrea fields
 export interface User {
   id: number;
   name: string;
@@ -11,7 +11,14 @@ export interface User {
   email_verified_at?: string | null;
   created_at?: string;
   updated_at?: string;
-  // Add any additional fields your backend returns
+  // Astrea-specific fields
+  phone?: string | null;
+  org_id?: number | null;
+  organization?: { id: number; name: string; slug: string } | null;
+  roles?: string[];
+  permissions?: string[];
+  sites?: { id: number; name: string }[];
+  has_app_access?: boolean;
 }
 
 // Login Response

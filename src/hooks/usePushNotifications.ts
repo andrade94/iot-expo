@@ -127,14 +127,18 @@ export function usePushNotifications() {
   const notificationListener = useRef<Notifications.EventSubscription>(undefined);
   const responseListener = useRef<Notifications.EventSubscription>(undefined);
 
-  // Handle notification tap (when app is in foreground/background)
+  // Handle notification tap — deep link to Astrea screens
   const handleNotificationResponse = useCallback(
     (response: Notifications.NotificationResponse) => {
       const data = response.notification.request.content.data as NotificationData;
       console.log('🔔 [Push] Notification tapped:', data);
 
-      // Navigate to route if specified
-      if (data?.route) {
+      // Deep link based on notification type
+      if (data?.type === 'alert' && data.alert_id) {
+        router.push(`/alert/${data.alert_id}` as Href);
+      } else if (data?.type === 'work_order' && data.work_order_id) {
+        router.push(`/work-order/${data.work_order_id}` as Href);
+      } else if (data?.route) {
         const params = data.params;
         const query = params
           ? '?' +

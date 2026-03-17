@@ -10,7 +10,7 @@ i18n
     resources,
     fallbackLng: 'en',
     defaultNS: 'common',
-    ns: ['common', 'auth', 'tabs', 'validation', 'errors'],
+    ns: ['common', 'auth', 'tabs', 'validation', 'errors', 'alerts', 'workOrders', 'sites'],
     interpolation: {
       escapeValue: false,
     },

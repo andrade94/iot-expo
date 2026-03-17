@@ -10,7 +10,8 @@ import type { IconName } from '@/src/components/ui/Icon';
 import useAuth from '@/src/hooks/useAuth';
 import useDesignTheme from '@/src/hooks/useDesignTheme';
 import { useLanguage } from '@/src/hooks/useLanguage';
-import { gradients, minimalGradients, lightGradients } from '@/src/constants/themes';
+import { minimalGradients } from '@/src/constants/themes';
+import { getPrimaryRole } from '@/src/types/astrea';
 
 export default function ProfileScreen() {
   const router = useRouter();
@@ -20,67 +21,65 @@ export default function ProfileScreen() {
   const { t } = useTranslation('tabs');
   const { t: tc } = useTranslation('common');
   const isDark = colorMode === 'dark';
-  const isGlass = config.style === 'glass';
   const { currentLanguage, toggleLanguage } = useLanguage();
+
+  const astreaUser = user as Record<string, unknown> | null;
+  const roles = (astreaUser?.roles as string[]) ?? [];
+  const role = getPrimaryRole(roles);
+  const orgName = (astreaUser?.organization as Record<string, string> | undefined)?.name;
 
   const handleLogout = async () => {
     await logout();
     router.replace('/(auth)/login');
   };
 
+  const roleLabel: Record<string, string> = {
+    super_admin: 'Super Admin',
+    org_admin: 'Org Admin',
+    site_manager: 'Site Manager',
+    site_viewer: 'Site Viewer',
+    technician: 'Technician',
+  };
+
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: colors.background }} edges={['top']}>
-      {/* Background */}
       <View style={StyleSheet.absoluteFill} pointerEvents="none">
         <LinearGradient
-          colors={
-            isGlass
-              ? isDark
-                ? [...gradients.background]
-                : [...lightGradients.background]
-              : isDark
-                ? [...minimalGradients.backgroundDark]
-                : [...minimalGradients.background]
-          }
+          colors={isDark ? [...minimalGradients.backgroundDark] : [...minimalGradients.background]}
           style={StyleSheet.absoluteFill}
-          start={{ x: 0, y: 0 }}
-          end={{ x: isGlass ? 1 : 0, y: 1 }}
         />
-        {isGlass && isDark && (
-          <LinearGradient
-            colors={[...gradients.glowPurple]}
-            style={styles.profileGlow}
-            start={{ x: 0.5, y: 0.5 }}
-            end={{ x: 1, y: 1 }}
-          />
-        )}
       </View>
 
-      {/* Profile Header */}
       <ScreenHeader variant="profile" userName={user?.name} subtitle={user?.email} />
 
       <Animated.ScrollView
         entering={FadeInUp.duration(500).delay(100)}
-        style={styles.scrollView}
-        contentContainerStyle={styles.content}
+        style={{ flex: 1 }}
+        contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 120 }}
         showsVerticalScrollIndicator={false}
       >
+        {/* Role & Organization */}
+        <Card className="mb-5">
+          <CardContent>
+            <Text style={{ color: colors.textMuted }} className="text-xs font-semibold uppercase tracking-wide mb-4">
+              Role & Organization
+            </Text>
+            <InfoRow icon="badge" label="Role" value={roleLabel[role] ?? role} colors={colors} />
+            <Separator className="my-2" />
+            <InfoRow icon="business" label="Organization" value={orgName ?? '—'} colors={colors} />
+          </CardContent>
+        </Card>
+
         {/* Preferences */}
         <Card className="mb-5">
           <CardContent>
-            <Text
-              style={{ color: colors.textMuted }}
-              className="text-xs font-semibold uppercase tracking-wide mb-4"
-            >
+            <Text style={{ color: colors.textMuted }} className="text-xs font-semibold uppercase tracking-wide mb-4">
               {tc('preferences')}
             </Text>
 
-            {/* Theme Toggle */}
             <Pressable onPress={toggleColorMode} className="flex-row items-center py-3">
               <Icon name={isDark ? 'dark-mode' : 'light-mode'} size={22} color={colors.textMuted} />
-              <Text style={{ color: colors.textSecondary }} className="text-base ml-4 w-28">
-                {tc('theme')}
-              </Text>
+              <Text style={{ color: colors.textSecondary }} className="text-base ml-4 w-28">{tc('theme')}</Text>
               <Text style={{ color: colors.text }} className="text-base flex-1 font-medium">
                 {isDark ? tc('dark') : tc('light')}
               </Text>
@@ -89,12 +88,9 @@ export default function ProfileScreen() {
 
             <Separator className="my-2" />
 
-            {/* Language Switcher */}
             <Pressable onPress={toggleLanguage} className="flex-row items-center py-3">
               <Icon name="language" size={22} color={colors.textMuted} />
-              <Text style={{ color: colors.textSecondary }} className="text-base ml-4 w-28">
-                {tc('language')}
-              </Text>
+              <Text style={{ color: colors.textSecondary }} className="text-base ml-4 w-28">{tc('language')}</Text>
               <Text style={{ color: colors.text }} className="text-base flex-1 font-medium">
                 {currentLanguage === 'en' ? tc('english') : tc('spanish')}
               </Text>
@@ -106,38 +102,19 @@ export default function ProfileScreen() {
         {/* Account Info */}
         <Card className="mb-5">
           <CardContent>
-            <Text
-              style={{ color: colors.textMuted }}
-              className="text-xs font-semibold uppercase tracking-wide mb-4"
-            >
+            <Text style={{ color: colors.textMuted }} className="text-xs font-semibold uppercase tracking-wide mb-4">
               {t('accountInfo')}
             </Text>
-            <InfoRow icon="person" label={t('fullName')} value={user?.name ?? '—'} />
+            <InfoRow icon="person" label={t('fullName')} value={user?.name ?? '—'} colors={colors} />
             <Separator className="my-2" />
-            <InfoRow icon="email" label={t('email')} value={user?.email ?? '—'} />
+            <InfoRow icon="email" label={t('email')} value={user?.email ?? '—'} colors={colors} />
             <Separator className="my-2" />
-            <InfoRow
-              icon="verified"
-              label={t('verified')}
-              value={user?.email_verified_at ? t('yes') : t('no')}
-            />
-            <Separator className="my-2" />
-            <InfoRow
-              icon="calendar-today"
-              label={t('memberSince')}
-              value={user?.created_at ? new Date(user.created_at).toLocaleDateString() : '—'}
-            />
+            <InfoRow icon="verified" label={t('verified')} value={user?.email_verified_at ? t('yes') : t('no')} colors={colors} />
           </CardContent>
         </Card>
 
         {/* Actions */}
         <View className="gap-4">
-          <Button
-            label={tc('settings')}
-            variant="secondary"
-            icon={<Icon name="settings" size={20} color={colors.textSecondary} />}
-            onPress={() => router.push('/(tabs)/settings')}
-          />
           <Button
             label={t('logOut')}
             variant="destructive"
@@ -150,38 +127,12 @@ export default function ProfileScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  scrollView: {
-    flex: 1,
-  },
-  content: {
-    paddingHorizontal: 20,
-    paddingBottom: 120,
-  },
-  profileGlow: {
-    position: 'absolute',
-    width: 300,
-    height: 300,
-    top: -50,
-    left: '50%',
-    marginLeft: -150,
-    borderRadius: 999,
-  },
-});
-
-function InfoRow({ icon, label, value }: { icon: IconName; label: string; value: string }) {
-  const { config } = useDesignTheme();
-  const { colors } = config;
-
+function InfoRow({ icon, label, value, colors }: { icon: IconName; label: string; value: string; colors: Record<string, string> }) {
   return (
     <View className="flex-row items-center py-3">
       <Icon name={icon} size={22} color={colors.textMuted} />
-      <Text style={{ color: colors.textSecondary }} className="text-base ml-4 w-28">
-        {label}
-      </Text>
-      <Text style={{ color: colors.text }} className="text-base flex-1 font-medium">
-        {value}
-      </Text>
+      <Text style={{ color: colors.textSecondary }} className="text-base ml-4 w-28">{label}</Text>
+      <Text style={{ color: colors.text }} className="text-base flex-1 font-medium">{value}</Text>
     </View>
   );
 }

@@ -1,284 +1,209 @@
-import { View, Text, StyleSheet } from 'react-native';
-import { useTranslation } from 'react-i18next';
+import { View, Text, ScrollView, RefreshControl, Pressable } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
+import { useRouter } from 'expo-router';
+import { useCallback, useEffect, useState } from 'react';
 import Animated, { FadeInUp } from 'react-native-reanimated';
-import { Card, CardHeader, CardContent, Badge, Icon } from '@/src/components/ui';
+
+import { Icon, EmptyState } from '@/src/components/ui';
 import { ScreenHeader } from '@/src/components/layout/ScreenHeader';
 import useAuth from '@/src/hooks/useAuth';
 import useDesignTheme from '@/src/hooks/useDesignTheme';
-import { gradients, minimalGradients, lightGradients } from '@/src/constants/themes';
+import { useSimpleRefresh } from '@/src/hooks/useRefreshControl';
+import { minimalGradients } from '@/src/constants/themes';
+import { ROUTES } from '@/src/constants/routes';
+import { getDashboard } from '@/src/services/astrea';
+import type { DashboardResponse, SiteSummaryItem, SiteKPIs } from '@/src/types/astrea';
+import { getPrimaryRole } from '@/src/types/astrea';
 
 export default function HomeScreen() {
   const { user } = useAuth();
-  const { t } = useTranslation('tabs');
   const { config } = useDesignTheme();
-  const { colors } = config;
-  const isGlass = config.style === 'glass';
-  const isDark = config.isDark;
+  const { colors, isDark } = config;
+  const router = useRouter();
+  const [dashboard, setDashboard] = useState<DashboardResponse | null>(null);
+  const [loading, setLoading] = useState(true);
+
+  const roles = (user as Record<string, unknown>)?.roles as string[] | undefined;
+  const role = getPrimaryRole(roles ?? []);
+
+  const fetchDashboard = useCallback(async () => {
+    try {
+      const data = await getDashboard();
+      setDashboard(data);
+    } catch {
+      // Show empty state on failure
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    fetchDashboard();
+  }, [fetchDashboard]);
+
+  const { refreshing, onRefresh } = useSimpleRefresh(fetchDashboard);
+
+  const kpis = dashboard?.kpis;
+  const sites = dashboard?.sites ?? [];
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: colors.background }} edges={['top']}>
-      {/* Background */}
-      <View style={StyleSheet.absoluteFill} pointerEvents="none">
-        <LinearGradient
-          colors={
-            isGlass
-              ? isDark
-                ? [...gradients.background]
-                : [...lightGradients.background]
-              : isDark
-                ? [...minimalGradients.backgroundDark]
-                : [...minimalGradients.background]
-          }
-          style={StyleSheet.absoluteFill}
-          start={{ x: 0, y: 0 }}
-          end={{ x: isGlass ? 1 : 0, y: 1 }}
-        />
-        {isGlass && isDark && (
-          <>
-            <LinearGradient
-              colors={[...gradients.glowCyan]}
-              style={[styles.glowOrb, styles.glowTopRight]}
-              start={{ x: 0.5, y: 0.5 }}
-              end={{ x: 1, y: 1 }}
-            />
-            <LinearGradient
-              colors={[...gradients.glowPurple]}
-              style={[styles.glowOrb, styles.glowBottomLeft]}
-              start={{ x: 0.5, y: 0.5 }}
-              end={{ x: 1, y: 1 }}
-            />
-          </>
-        )}
-      </View>
+      <LinearGradient
+        colors={isDark ? [...minimalGradients.backgroundDark] : [...minimalGradients.background]}
+        style={{ position: 'absolute', width: '100%', height: '100%' }}
+      />
 
-      {/* Custom Header with Greeting */}
       <ScreenHeader
         variant="greeting"
         userName={user?.name ?? 'User'}
         rightAction={{
           icon: 'notifications',
           onPress: () => {},
-          badge: 3,
+          badge: kpis?.active_alerts ?? 0,
         }}
       />
 
-      {/* Content */}
-      <Animated.ScrollView
-        entering={FadeInUp.duration(600).delay(100)}
-        style={styles.scrollView}
-        contentContainerStyle={styles.content}
+      <ScrollView
+        style={{ flex: 1 }}
+        contentContainerStyle={{ padding: 20, paddingBottom: 100 }}
         showsVerticalScrollIndicator={false}
+        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.primary} />}
       >
-        {/* Today's Summary Card */}
-        <View
-          style={[
-            styles.summaryCard,
-            {
-              backgroundColor: isGlass
-                ? isDark
-                  ? 'rgba(255,255,255,0.04)'
-                  : 'rgba(255,255,255,0.7)'
-                : colors.cardBackground,
-              borderColor: isGlass
-                ? isDark
-                  ? 'rgba(255,255,255,0.08)'
-                  : 'rgba(0,0,0,0.06)'
-                : colors.cardBorder,
-            },
-          ]}
-        >
-          <Text style={[styles.summaryLabel, { color: colors.textMuted }]}>
-            {t('todaySummary')}
-          </Text>
-          <View style={styles.statsRow}>
-            <StatItem icon="check-circle" value={t('active')} label={t('status')} color="#22c55e" />
-            <View style={[styles.statDivider, { backgroundColor: colors.border }]} />
-            <StatItem icon="star" value={t('freeTier')} label={t('plan')} color={colors.primary} />
-          </View>
-        </View>
+        {/* KPI Row */}
+        {kpis && (
+          <Animated.View entering={FadeInUp.delay(100)} style={{ flexDirection: 'row', gap: 10, marginBottom: 24 }}>
+            <KPICard label="Devices" value={kpis.total_devices} sub={`${kpis.online_pct}% online`} colors={colors} />
+            <KPICard label="Alerts" value={kpis.active_alerts} variant={kpis.active_alerts > 0 ? 'warning' : 'default'} colors={colors} />
+            <KPICard label="Tasks" value={kpis.open_work_orders} colors={colors} />
+          </Animated.View>
+        )}
 
-        {/* Getting Started */}
-        <Card className="mb-5">
-          <CardHeader>
-            <View style={styles.cardHeaderRow}>
-              <Icon name="rocket-launch" size={20} color={colors.primary} />
-              <Text style={[styles.cardTitle, { color: colors.text }]}>{t('gettingStarted')}</Text>
-            </View>
-          </CardHeader>
-          <CardContent>
-            <View className="gap-4">
-              <StepItem step={1} text={t('step1')} />
-              <StepItem step={2} text={t('step2')} />
-              <StepItem step={3} text={t('step3')} />
-              <StepItem step={4} text={t('step4')} />
-            </View>
-          </CardContent>
-        </Card>
+        {/* Site Manager / Org Admin: Multi-site cards */}
+        {(role === 'site_manager' || role === 'org_admin' || role === 'super_admin') && (
+          <Animated.View entering={FadeInUp.delay(200)}>
+            <SectionTitle label="Your Sites" colors={colors} />
+            {sites.length === 0 && !loading && (
+              <EmptyState icon="location-off" title="No sites" description="No sites assigned to your account." />
+            )}
+            {sites.map((site) => (
+              <SiteCard key={site.id} site={site} colors={colors} isDark={isDark} onPress={() => router.push(ROUTES.withParams.site(site.id) as never)} />
+            ))}
+          </Animated.View>
+        )}
 
-        {/* Tech Stack */}
-        <Card className="mb-5">
-          <CardHeader>
-            <View style={styles.cardHeaderRow}>
-              <Icon name="code" size={20} color={colors.primary} />
-              <Text style={[styles.cardTitle, { color: colors.text }]}>{t('techStack')}</Text>
+        {/* Site Viewer: Single-site focus */}
+        {role === 'site_viewer' && sites.length > 0 && (
+          <Animated.View entering={FadeInUp.delay(200)}>
+            <SectionTitle label={sites[0].name} colors={colors} />
+            <SiteCard site={sites[0]} colors={colors} isDark={isDark} onPress={() => router.push(ROUTES.withParams.site(sites[0].id) as never)} />
+          </Animated.View>
+        )}
+
+        {/* Technician: Quick actions */}
+        {role === 'technician' && (
+          <Animated.View entering={FadeInUp.delay(200)}>
+            <SectionTitle label="Quick Actions" colors={colors} />
+            <View style={{ gap: 10 }}>
+              <ActionRow
+                icon="assignment"
+                iconBg={colors.primary + '15'}
+                iconColor={colors.primary}
+                title="My Work Orders"
+                subtitle="View assigned tasks"
+                colors={colors}
+                onPress={() => router.push(ROUTES.TABS.WORK_ORDERS)}
+              />
+              <ActionRow
+                icon="notifications-active"
+                iconBg="#dc262615"
+                iconColor="#dc2626"
+                title="Active Alerts"
+                subtitle={`${kpis?.active_alerts ?? 0} requiring attention`}
+                colors={colors}
+                onPress={() => router.push(ROUTES.TABS.ALERTS)}
+              />
             </View>
-          </CardHeader>
-          <CardContent>
-            <View className="flex-row flex-wrap gap-2">
-              <Badge label="Expo SDK 54" />
-              <Badge label="React 19" />
-              <Badge label="TypeScript" />
-              <Badge label="NativeWind v4" />
-              <Badge label="Zustand" />
-              <Badge label="React Query" />
-              <Badge label="MMKV" />
-            </View>
-          </CardContent>
-        </Card>
-      </Animated.ScrollView>
+          </Animated.View>
+        )}
+      </ScrollView>
     </SafeAreaView>
   );
 }
 
-function StatItem({
-  icon,
-  value,
-  label,
-  color,
+// ── Sub-components ──────────────────────────────────────────────────────
+
+function SectionTitle({ label, colors }: { label: string; colors: Record<string, string> }) {
+  return (
+    <Text style={{ fontSize: 17, fontWeight: '600', color: colors.text, marginBottom: 12, letterSpacing: -0.2 }}>
+      {label}
+    </Text>
+  );
+}
+
+function KPICard({
+  label, value, sub, variant = 'default', colors,
 }: {
-  icon: string;
-  value: string;
-  label: string;
-  color: string;
+  label: string; value: number; sub?: string; variant?: 'default' | 'warning'; colors: Record<string, string>;
 }) {
-  const { config } = useDesignTheme();
-  const { colors } = config;
-
+  const accent = variant === 'warning' && value > 0 ? '#dc2626' : colors.primary;
   return (
-    <View style={styles.statItem}>
-      <View style={[styles.statIcon, { backgroundColor: `${color}15` }]}>
-        <Icon name={icon as any} size={18} color={color} />
-      </View>
-      <Text style={[styles.statValue, { color: colors.text }]}>{value}</Text>
-      <Text style={[styles.statLabel, { color: colors.textMuted }]}>{label}</Text>
-    </View>
-  );
-}
-
-function StepItem({ step, text }: { step: number; text: string }) {
-  const { config } = useDesignTheme();
-  const { colors } = config;
-  const isGlass = config.style === 'glass';
-  const isDark = config.isDark;
-
-  const stepBgColor = isGlass
-    ? isDark
-      ? 'rgba(14, 165, 233, 0.2)'
-      : 'rgba(14, 165, 233, 0.15)'
-    : isDark
-      ? 'rgba(20, 184, 166, 0.2)'
-      : '#ccfbf1';
-
-  return (
-    <View className="flex-row items-start">
-      <View
-        style={{
-          backgroundColor: stepBgColor,
-          borderCurve: 'continuous',
-        }}
-        className="w-8 h-8 rounded-full items-center justify-center mr-4"
-      >
-        <Text
-          style={{ color: colors.primary, fontVariant: ['tabular-nums'] }}
-          className="text-sm font-bold"
-        >
-          {step}
-        </Text>
-      </View>
-      <Text style={{ color: colors.textSecondary }} className="text-base flex-1 pt-1">
-        {text}
+    <View style={{ flex: 1, backgroundColor: colors.cardBackground, borderRadius: 14, padding: 14, borderWidth: 1, borderColor: colors.cardBorder }}>
+      <Text style={{ fontSize: 11, fontWeight: '600', color: colors.textSecondary, letterSpacing: 0.5, textTransform: 'uppercase', marginBottom: 6 }}>
+        {label}
       </Text>
+      <Text style={{ fontSize: 26, fontWeight: '700', color: accent, letterSpacing: -0.5 }}>{value}</Text>
+      {sub && <Text style={{ fontSize: 11, color: colors.textSecondary, marginTop: 2 }}>{sub}</Text>}
     </View>
   );
 }
 
-const styles = StyleSheet.create({
-  scrollView: {
-    flex: 1,
-  },
-  content: {
-    paddingHorizontal: 20,
-    paddingBottom: 120,
-  },
-  glowOrb: {
-    position: 'absolute',
-    borderRadius: 999,
-  },
-  glowTopRight: {
-    width: 300,
-    height: 300,
-    top: -100,
-    right: -100,
-  },
-  glowBottomLeft: {
-    width: 250,
-    height: 250,
-    bottom: 100,
-    left: -120,
-  },
-  summaryCard: {
-    borderRadius: 20,
-    borderWidth: 1,
-    padding: 20,
-    marginBottom: 20,
-    borderCurve: 'continuous',
-  },
-  summaryLabel: {
-    fontSize: 12,
-    fontWeight: '600',
-    textTransform: 'uppercase',
-    letterSpacing: 0.5,
-    marginBottom: 16,
-  },
-  statsRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  statItem: {
-    flex: 1,
-    alignItems: 'center',
-    gap: 8,
-  },
-  statIcon: {
-    width: 40,
-    height: 40,
-    borderRadius: 12,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderCurve: 'continuous',
-  },
-  statValue: {
-    fontSize: 16,
-    fontWeight: '700',
-  },
-  statLabel: {
-    fontSize: 12,
-    fontWeight: '500',
-  },
-  statDivider: {
-    width: 1,
-    height: 50,
-    marginHorizontal: 16,
-  },
-  cardHeaderRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 10,
-  },
-  cardTitle: {
-    fontSize: 18,
-    fontWeight: '600',
-  },
-});
+function SiteCard({ site, colors, isDark, onPress }: { site: SiteSummaryItem; colors: Record<string, string>; isDark: boolean; onPress: () => void }) {
+  const pct = site.online_pct;
+  const barColor = pct >= 80 ? colors.success : pct >= 50 ? '#d97706' : colors.error;
+  return (
+    <Pressable onPress={onPress} style={{ backgroundColor: colors.cardBackground, borderRadius: 16, padding: 18, marginBottom: 10, borderWidth: 1, borderColor: colors.cardBorder }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 }}>
+        <View style={{ flex: 1 }}>
+          <Text style={{ fontSize: 16, fontWeight: '600', color: colors.text, letterSpacing: -0.2 }}>{site.name}</Text>
+          {site.address && <Text style={{ fontSize: 12, color: colors.textMuted, marginTop: 2 }} numberOfLines={1}>{site.address}</Text>}
+        </View>
+        <Icon name="chevron-right" size={20} color={colors.textMuted} />
+      </View>
+      <View style={{ height: 4, backgroundColor: isDark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.06)', borderRadius: 2, marginBottom: 12 }}>
+        <View style={{ height: 4, width: `${pct}%`, backgroundColor: barColor, borderRadius: 2 }} />
+      </View>
+      <View style={{ flexDirection: 'row', gap: 16 }}>
+        <Stat icon="sensors" label={`${site.online_devices}/${site.total_devices}`} color={colors.textSecondary} />
+        {site.active_alerts > 0 && <Stat icon="warning" label={`${site.active_alerts}`} color="#dc2626" />}
+        {site.open_work_orders > 0 && <Stat icon="assignment" label={`${site.open_work_orders}`} color={colors.textSecondary} />}
+      </View>
+    </Pressable>
+  );
+}
+
+function Stat({ icon, label, color }: { icon: string; label: string; color: string }) {
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+      <Icon name={icon as never} size={14} color={color} />
+      <Text style={{ fontSize: 12, color, fontWeight: '500' }}>{label}</Text>
+    </View>
+  );
+}
+
+function ActionRow({ icon, iconBg, iconColor, title, subtitle, colors, onPress }: {
+  icon: string; iconBg: string; iconColor: string; title: string; subtitle: string; colors: Record<string, string>; onPress: () => void;
+}) {
+  return (
+    <Pressable onPress={onPress} style={{ backgroundColor: colors.cardBackground, borderRadius: 16, padding: 18, flexDirection: 'row', alignItems: 'center', gap: 14, borderWidth: 1, borderColor: colors.cardBorder }}>
+      <View style={{ width: 44, height: 44, borderRadius: 12, backgroundColor: iconBg, alignItems: 'center', justifyContent: 'center' }}>
+        <Icon name={icon as never} size={22} color={iconColor} />
+      </View>
+      <View style={{ flex: 1 }}>
+        <Text style={{ fontSize: 15, fontWeight: '600', color: colors.text }}>{title}</Text>
+        <Text style={{ fontSize: 13, color: colors.textSecondary, marginTop: 2 }}>{subtitle}</Text>
+      </View>
+      <Icon name="chevron-right" size={20} color={colors.textMuted} />
+    </Pressable>
+  );
+}

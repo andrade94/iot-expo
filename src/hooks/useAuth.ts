@@ -1,6 +1,10 @@
 import { create } from 'zustand';
+import { Platform } from 'react-native';
+import * as Device from 'expo-device';
 import authService, { RegisterData } from '../services/auth';
 import { User } from '../types/models';
+import { registerForPushNotificationsAsync } from './usePushNotifications';
+import { registerPushToken, unregisterPushToken } from '../services/astrea';
 
 /**
  * Authentication State Interface
@@ -39,6 +43,19 @@ const useAuth = create<AuthState>((set) => ({
     try {
       const response = await authService.login(email, password);
       set({ user: response.user, isLoading: false });
+
+      // Register push token after successful login
+      registerForPushNotificationsAsync().then(async (token) => {
+        if (token) {
+          try {
+            const deviceName = `${Device.modelName ?? 'Device'} (${Device.osName ?? 'Unknown'})`;
+            const platform = Platform.OS === 'ios' ? 'ios' : 'android';
+            await registerPushToken(token, deviceName, platform);
+          } catch (e) {
+            console.warn('Push token registration failed:', e);
+          }
+        }
+      });
     } catch (error) {
       set({ error: getErrorMessage(error), isLoading: false });
       throw error;
@@ -61,6 +78,17 @@ const useAuth = create<AuthState>((set) => ({
     set({ isLoading: true, error: null });
 
     try {
+      // Unregister push token before logout
+      registerForPushNotificationsAsync().then(async (token) => {
+        if (token) {
+          try {
+            await unregisterPushToken(token);
+          } catch {
+            // Ignore — token will expire server-side
+          }
+        }
+      });
+
       await authService.logout();
       set({ user: null, isLoading: false });
     } catch (error) {

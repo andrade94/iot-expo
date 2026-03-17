@@ -1,0 +1,20 @@
+{
+  "title": "Sitios",
+  "yourSites": "Tus Sitios",
+  "noSites": "Sin sitios",
+  "noSitesDesc": "No hay sitios asignados a tu cuenta.",
+  "zones": "Zonas",
+  "noZones": "Sin zonas",
+  "noZonesDesc": "Los dispositivos no est\u00e1n agrupados en zonas.",
+  "activeAlerts": "Alertas Activas",
+  "devices": "Dispositivos",
+  "online": "en l\u00ednea",
+  "alerts": "Alertas",
+  "tasks": "Tareas",
+  "quickActions": "Acciones R\u00e1pidas",
+  "myWorkOrders": "Mis \u00d3rdenes",
+  "viewAssigned": "Ver tareas asignadas",
+  "activeAlertsCount": "{{count}} requieren atenci\u00f3n",
+  "siteDetail": "Detalle del Sitio",
+  "zoneDetail": "Detalle de Zona"
+}

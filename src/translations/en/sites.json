@@ -1,0 +1,20 @@
+{
+  "title": "Sites",
+  "yourSites": "Your Sites",
+  "noSites": "No sites",
+  "noSitesDesc": "No sites assigned to your account.",
+  "zones": "Zones",
+  "noZones": "No zones",
+  "noZonesDesc": "Devices are not grouped into zones.",
+  "activeAlerts": "Active Alerts",
+  "devices": "Devices",
+  "online": "online",
+  "alerts": "Alerts",
+  "tasks": "Tasks",
+  "quickActions": "Quick Actions",
+  "myWorkOrders": "My Work Orders",
+  "viewAssigned": "View assigned tasks",
+  "activeAlertsCount": "{{count}} requiring attention",
+  "siteDetail": "Site Detail",
+  "zoneDetail": "Zone Detail"
+}

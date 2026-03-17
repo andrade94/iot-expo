@@ -15,7 +15,7 @@ import { User, LoginResponse } from '../types/models';
  *   3. Restart the dev server
  */
 const isTestEnv = process.env.EXPO_PUBLIC_ENV === 'test' || process.env.NODE_ENV === 'test';
-const MOCK_AUTH = true; // ← Set to false to use your real API
+const MOCK_AUTH = false; // ← Set to true to bypass API with mock data
 const MOCK_MODE = __DEV__ && !isTestEnv && MOCK_AUTH;
 
 if (MOCK_MODE) {
@@ -88,19 +88,19 @@ class AuthService {
     try {
       const deviceName = `${Device.modelName || 'Unknown Device'} (${Device.osName || 'Unknown OS'})`;
 
-      const response = await api.post<LoginResponse>('/login', {
+      const response = await api.post<{ data: LoginResponse }>('/auth/login', {
         email,
         password,
         device_name: deviceName,
       });
 
-      const { token, user } = response;
+      const { token, user } = response.data;
 
       await SecureStore.setItemAsync('auth_token', token);
       await SecureStore.setItemAsync('user_data', JSON.stringify(user));
 
       console.log('✅ Login successful');
-      return response;
+      return { token, user };
     } catch (error) {
       console.error('❌ Login error:', error);
       if (error instanceof ApiError && error.code === 'VALIDATION_ERROR' && error.errors) {
@@ -254,7 +254,7 @@ class AuthService {
     }
 
     try {
-      await api.post('/logout');
+      await api.post('/auth/logout');
     } catch (error) {
       console.error('❌ Logout error:', error);
     } finally {
@@ -274,8 +274,8 @@ class AuthService {
     }
 
     try {
-      const response = await api.get<{ user: User }>('/user');
-      return response.user;
+      const response = await api.get<{ data: User }>('/auth/user');
+      return response.data;
     } catch (error) {
       console.error('❌ Get current user error:', error);
       return null;

@@ -148,3 +148,6 @@ export { useTimeout, useTimeoutFn } from './useTimeout';
 
 // App Updates (OTA)
 export { useAppUpdate, type UseAppUpdateReturn } from './useAppUpdate';
+
+// Offline Sync
+export { useOfflineSync } from './useOfflineSync';
