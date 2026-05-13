@@ -1,10 +1,29 @@
-# CLAUDE.md - AI Assistant Context
+# CLAUDE.md — iot-expo (AstreaIoT mobile app)
 
-This file provides context for AI assistants working with this Expo Mobile Template.
+This file is the operating manual for AI agents working in this repo (Expo + React Native + TypeScript).
+
+iot-expo is the **AstreaIoT mobile app** — the React Native / Expo SDK 54 mobile companion to the iot-hub web platform. It consumes iot-hub's API via Sanctum tokens, supports offline operation, push notifications, photo upload, and biometric auth. Sibling repo: [`../iot-hub/`](../iot-hub) under `astrea/astrea-iot/`.
+
+## ★ Read this first
+
+This repo lives under `~/Documents/AI/astrea/astrea-iot/iot-expo/` (post-Phase-3 workspace consolidation, May 2026). Before authoring or modifying anything:
+
+- **AstreaIoT product wiki** (business / strategy / pricing / GTM / customer-facing materials / feature specs / cross-repo architecture):
+  https://github.com/AstreaTechnologies/astrea-iot-wiki
+  Start at: [`wiki/concepts/astrea-iot-overview.md`](https://github.com/AstreaTechnologies/astrea-iot-wiki/blob/main/wiki/concepts/astrea-iot-overview.md) (north-star single-read overview).
+
+- **Astrea-wide documentation patterns** (canonical for all Astrea repos — wiki + code):
+  https://github.com/AstreaTechnologies/astrea-wiki/blob/main/wiki/operations/documentation-patterns/
+  - [`03-code-repo-docs-schema.md`](https://github.com/AstreaTechnologies/astrea-wiki/blob/main/wiki/operations/documentation-patterns/03-code-repo-docs-schema.md) — this repo's `docs/` standard
+  - [`04-feature-lifecycle.md`](https://github.com/AstreaTechnologies/astrea-wiki/blob/main/wiki/operations/documentation-patterns/04-feature-lifecycle.md) — feature workflow across wiki + code
+  - [`05-cross-repo-coordination.md`](https://github.com/AstreaTechnologies/astrea-wiki/blob/main/wiki/operations/documentation-patterns/05-cross-repo-coordination.md) — coordinating iot-expo ↔ iot-hub changes (feature flags, expand/contract)
+  - [`08-decisions-and-adrs.md`](https://github.com/AstreaTechnologies/astrea-wiki/blob/main/wiki/operations/documentation-patterns/08-decisions-and-adrs.md) — `wiki/decisions/` (business) vs `docs/adr/` (engineering)
+
+**Decision rule:** business / customer-facing / strategic content → product wiki. Engineering implementation specifics for THIS codebase → `docs/` here. Never duplicate; always link via URL. **API contract between iot-expo and iot-hub** lives in the wiki (`wiki/architecture/`), not in either repo's `docs/`.
 
 ## Project Overview
 
-This is a production-ready Expo React Native template with:
+This is a production-ready Expo React Native app with:
 
 - Authentication (login, register, forgot password, token refresh)
 - Dual theme system (Glass/Minimal × Light/Dark = 4 themes)
